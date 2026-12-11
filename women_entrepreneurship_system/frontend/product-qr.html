@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product QR Codes | WE-Empower</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .qr svg { width: 100%; height: auto; display: block; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; }
+            .tag { break-inside: avoid; box-shadow: none !important; }
+            #tags { gap: 8mm !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+        <a href="/shop" class="flex items-center gap-2 font-extrabold font-serif text-slate-900"><span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-qrcode"></i></span> Product QR codes</a>
+        <div class="flex-1 min-w-[16rem] flex items-center gap-2">
+            <label for="base" class="text-[11px] font-bold text-slate-500 whitespace-nowrap">Shop address</label>
+            <input id="base" class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs" placeholder="https://your-shop.com" inputmode="url">
+        </div>
+        <input id="filter" type="search" placeholder="Filter…" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-32">
+        <button id="print" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button>
+    </div>
+    <p id="warn" class="hidden max-w-6xl mx-auto px-4 pb-2 text-[11px] text-amber-700"></p>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-6">
+    <p id="count" class="no-print text-xs text-slate-500 mb-3"></p>
+    <div id="tags" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+</main>
+
+<script src="/static/vendor/qrcode.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const params = new URLSearchParams(location.search);
+let products = [];
+
+function baseUrl() { return ($('#base').value.trim() || location.origin).replace(/\/+$/, ''); }
+function productUrl(p) { return `${baseUrl()}/shop?product=${p.id}`; }
+function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ scalable: true, margin: 2, cellSize: 4 }); }
+
+function render() {
+    try { localStorage.setItem('qr_base', $('#base').value.trim()); } catch (_) {}
+    const f = $('#filter').value.toLowerCase();
+    const list = products.filter(p => !f || p.title.toLowerCase().includes(f) || (p.business_name || '').toLowerCase().includes(f));
+    $('#count').textContent = `${list.length} product${list.length === 1 ? '' : 's'} · each code opens that product in the shop so customers can buy and pay by UPI`;
+    const local = /^(https?:\/\/)?(localhost|127\.|0\.0\.0\.0)/.test(baseUrl());
+    const warn = $('#warn');
+    warn.classList.toggle('hidden', !local);
+    warn.innerHTML = local ? '<i class="fa-solid fa-triangle-exclamation"></i> These codes point to this computer (localhost), so phones can\'t open them. Type your real web address or your computer\'s network address (e.g. http://192.168.1.20:8000) above before printing.' : '';
+    $('#tags').innerHTML = list.map(p => `
+        <article class="tag bg-white rounded-2xl border border-slate-200 shadow-sm p-4 text-center flex flex-col" data-id="${p.id}">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-rose-600 truncate">${esc(p.business_name || 'WE-Empower')}</p>
+            <h3 class="text-sm font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2" style="min-height:2.5em">${esc(p.title)}</h3>
+            <div class="qr mx-auto w-full max-w-[170px] my-2 border border-slate-200 rounded-xl p-1 bg-white">${qrSvg(productUrl(p))}</div>
+            <p class="text-lg font-extrabold text-slate-900">${inr(p.price)}</p>
+            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Scan to buy &amp; pay by UPI</p>
+            <div class="no-print flex gap-2 justify-center mt-3">
+                <button data-dl="png" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1">PNG</button>
+                <button data-dl="svg" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1">SVG</button>
+                <a href="${esc(productUrl(p))}" target="_blank" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1">Open</a>
+            </div>
+        </article>`).join('');
+}
+
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dl]'); if (!b) return;
+    const p = products.find(x => x.id == b.closest('.tag').dataset.id), svg = qrSvg(productUrl(p)), name = `qr-${slug(p.title)}`;
+    if (b.dataset.dl === 'svg') { download(new Blob([svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' }), name + '.svg'); return; }
+    const img = new Image();
+    img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 800; const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 800); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 800, 800);
+        c.toBlob(bl => download(bl, name + '.png'));
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" '));
+});
+$('#print').onclick = () => window.print();
+$('#base').addEventListener('input', render); $('#filter').addEventListener('input', render);
+
+(async () => {
+    try { $('#base').value = localStorage.getItem('qr_base') || ''; } catch (_) {}
+    $('#base').placeholder = location.origin;
+    try {
+        if (params.get('mine')) {
+            const res = await fetch('/api/my/products', { headers: { Authorization: `Bearer ${localStorage.getItem('we_token')}` } });
+            if (!res.ok) throw new Error('Please sign in as a seller to print your QR tags.');
+            products = await res.json();
+        } else {
+            const res = await fetch('/api/products'); products = await res.json();
+        }
+        const only = params.get('id'); if (only) products = products.filter(p => String(p.id) === only);
+    } catch (e) { $('#tags').innerHTML = `<p class="col-span-full text-center text-rose-600 text-sm py-10">${esc(e.message)}</p>`; return; }
+    render();
+})();
+</script>
+</body>
+</html>

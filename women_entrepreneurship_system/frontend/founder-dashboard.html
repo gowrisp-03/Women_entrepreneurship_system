@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founder Dashboard | WE-Empower</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col antialiased">
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+    <header id="role-navbar" class="sticky top-0 z-40 glass-nav"></header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="role-guard" class="hidden"></div>
+
+        <div id="role-content" class="hidden space-y-8">
+            <!-- Founder Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-800 text-white p-8 sm:p-10 shadow-xl">
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/25">
+                        <i class="fa-solid fa-rocket text-amber-300"></i> Founder Dashboard • Scalable Venture & Capital
+                    </span>
+                    <h1 id="founder-greeting" class="text-3xl sm:text-4xl font-extrabold font-serif">Founder Command Center</h1>
+                    <p class="text-indigo-100 text-sm sm:text-base">Manage high-growth ventures, track ARR & scale readiness, apply for capital grants, and schedule pitch mentoring.</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="openModal('venture-modal')" class="bg-white text-indigo-900 hover:bg-indigo-50 font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Register Startup Venture
+                        </button>
+                        <button onclick="openModal('founder-apply-modal')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-xl border border-white/25 text-sm transition">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Apply for Funding Scheme
+                        </button>
+                        <button onclick="openModal('founder-mentor-modal')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-xl border border-white/25 text-sm transition">
+                            <i class="fa-solid fa-user-graduate mr-1"></i> Book Pitch Mentor
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute -right-8 -bottom-8 opacity-15 pointer-events-none">
+                    <i class="fa-solid fa-rocket text-[240px]"></i>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div id="founder-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+
+            <!-- Main Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Startup Ventures -->
+                    <div class="bg-white p-6 rounded-3xl border border-indigo-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Venture Portfolio</span>
+                                <h2 class="text-xl font-bold font-serif text-slate-900">My Startup Ventures</h2>
+                            </div>
+                            <button onclick="openModal('venture-modal')" class="text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-2 rounded-xl">+ Add Venture</button>
+                        </div>
+                        <div id="founder-ventures-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Scale Readiness -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold font-serif text-slate-900">Investor & Grant Readiness Checklist</h3>
+                        <div id="founder-checklist" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Funding Applications -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold font-serif text-slate-900">Grant Pipeline</h3>
+                            <button onclick="openModal('founder-apply-modal')" class="text-xs font-bold text-indigo-600 hover:underline">+ Apply</button>
+                        </div>
+                        <div id="founder-apps-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Pitch Advisory Sessions -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold font-serif text-slate-900">Pitch & Advisory Calls</h3>
+                            <button onclick="openModal('founder-mentor-modal')" class="text-xs font-bold text-indigo-600 hover:underline">+ Book</button>
+                        </div>
+                        <div id="founder-sessions-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Venture Modal -->
+    <div id="venture-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('venture-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Register Startup Venture</h3>
+            <form onsubmit="submitFounderVenture(event)" class="space-y-3">
+                <input type="text" id="fv-name" required placeholder="Venture Name (e.g. AuraTech AI)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="fv-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <option value="Tech & Healthcare">Tech & Healthcare</option>
+                        <option value="Tech & AI">Tech & AI</option>
+                        <option value="Food & Beverage">Food & Beverage</option>
+                        <option value="Services & Logistics">Services & Logistics</option>
+                    </select>
+                    <select id="fv-stage" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <option value="Ideation">Ideation</option>
+                        <option value="Early Stage">Early Stage</option>
+                        <option value="Growth" selected>Growth</option>
+                        <option value="Scaled">Scaled</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="fv-city" required placeholder="City (e.g. Bengaluru)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                    <input type="number" id="fv-revenue" value="1500000" min="0" placeholder="Annual Revenue (₹)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+                <textarea id="fv-desc" required rows="3" placeholder="Problem solved, traction, and scaling vision..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm">Save Venture</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Apply Scheme Modal -->
+    <div id="founder-apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('founder-apply-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Apply for Capital Grant / Scheme</h3>
+            <form onsubmit="submitFounderSchemeApp(event)" class="space-y-3">
+                <select id="fa-scheme" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+                <select id="fa-business" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+                <input type="number" id="fa-amount" required value="1000000" min="10000" placeholder="Requested Amount (₹)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <textarea id="fa-notes" required rows="3" placeholder="Use of funds & growth milestones..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm">Submit Grant Application</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Mentor Modal -->
+    <div id="founder-mentor-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('founder-mentor-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Book Pitch / Growth Mentor</h3>
+            <form onsubmit="submitFounderBooking(event)" class="space-y-3">
+                <select id="fm-mentor" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+                <input type="datetime-local" id="fm-time" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <textarea id="fm-agenda" required rows="3" placeholder="Pitch deck review, Series A metrics, unit economics..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm">Confirm Session</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/dashboard-common.js"></script>
+    <script src="/static/notifications.js"></script>
+    <script>
+        let founderState = { businesses: [], apps: [], sessions: [], schemes: [], mentors: [] };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initRolePage('founder', loadFounderWorkspace);
+        });
+
+        async function loadFounderWorkspace(user) {
+            document.getElementById('founder-greeting').innerText = `Welcome, ${user.full_name} — Founder Command Center`;
+            const [businesses, apps, sessions, schemes, mentors] = await Promise.all([
+                authFetch('/api/businesses/my').catch(() => []),
+                authFetch('/api/schemes/applications/my').catch(() => []),
+                authFetch('/api/mentors/sessions/my').catch(() => []),
+                authFetch('/api/schemes').catch(() => []),
+                authFetch('/api/mentors').catch(() => [])
+            ]);
+            founderState = { businesses, apps, sessions, schemes, mentors };
+
+            const totalARR = businesses.reduce((s, b) => s + (b.annual_revenue || 0), 0);
+            const stage = businesses[0]?.stage || 'Ideation';
+            document.getElementById('founder-kpis').innerHTML = [
+                { label: 'Startup Ventures', value: businesses.length, icon: 'fa-rocket', bg: 'bg-indigo-50', text: 'text-indigo-600' },
+                { label: 'Current Stage', value: stage, icon: 'fa-stairs', bg: 'bg-violet-50', text: 'text-violet-600' },
+                { label: 'Annual Revenue (ARR)', value: formatINR(totalARR), icon: 'fa-chart-line', bg: 'bg-emerald-50', text: 'text-emerald-600' },
+                { label: 'Advisory Sessions', value: sessions.length, icon: 'fa-video', bg: 'bg-amber-50', text: 'text-amber-600' }
+            ].map(c => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl ${c.bg} ${c.text} flex items-center justify-center text-xl"><i class="fa-solid ${c.icon}"></i></div>
+                    <div><p class="text-xs font-semibold text-slate-500 uppercase">${c.label}</p><p class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(String(c.value))}</p></div>
+                </div>
+            `).join('');
+
+            document.getElementById('founder-ventures-list').innerHTML = businesses.length === 0
+                ? '<p class="text-xs text-slate-500 p-4 bg-slate-50 rounded-2xl">No ventures registered yet.</p>'
+                : businesses.map(b => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-indigo-50/30 space-y-1.5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">${escapeHtml(b.business_name)}</h4>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${escapeHtml(b.stage)}</span>
+                                ${statusBadgeHtml(b.is_verified ? 'Verified' : 'Pending')}
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500">${escapeHtml(b.category)} • ${escapeHtml(b.city || 'India')} • ARR: <strong>${formatINR(b.annual_revenue)}</strong></p>
+                        <p class="text-xs text-slate-600">${escapeHtml(b.description)}</p>
+                    </div>
+                `).join('');
+
+            const verifiedCount = businesses.filter(b => b.is_verified).length;
+            document.getElementById('founder-checklist').innerHTML = `
+                <div class="p-3 rounded-xl ${verifiedCount > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'} font-bold"><i class="fa-solid ${verifiedCount > 0 ? 'fa-circle-check' : 'fa-circle'} mr-1"></i> Venture Verified</div>
+                <div class="p-3 rounded-xl ${apps.length > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'} font-bold"><i class="fa-solid ${apps.length > 0 ? 'fa-circle-check' : 'fa-circle'} mr-1"></i> Grant Applied (${apps.length})</div>
+                <div class="p-3 rounded-xl ${sessions.length > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'} font-bold"><i class="fa-solid ${sessions.length > 0 ? 'fa-circle-check' : 'fa-circle'} mr-1"></i> Mentor Aligned (${sessions.length})</div>
+            `;
+
+            document.getElementById('founder-apps-list').innerHTML = apps.length === 0
+                ? '<p class="text-xs text-slate-400">No funding applications yet.</p>'
+                : apps.map(a => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(a.scheme_title)}</p>
+                            <p class="text-[11px] text-slate-500">${formatINR(a.requested_amount)}</p>
+                        </div>
+                        ${statusBadgeHtml(a.status)}
+                    </div>
+                `).join('');
+
+            document.getElementById('founder-sessions-list').innerHTML = sessions.length === 0
+                ? '<p class="text-xs text-slate-400">No mentorship calls scheduled.</p>'
+                : sessions.map(s => `
+                    <div class="p-3 rounded-xl bg-indigo-50/40 border border-indigo-100 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(s.mentor_name)}</span>
+                            ${statusBadgeHtml(s.status)}
+                        </div>
+                        <p class="text-[11px] text-slate-500">${new Date(s.scheduled_at).toLocaleString()}</p>
+                        <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(s.meeting_agenda)}</p>
+                        ${s.meeting_link ? `<a href="${escapeHtml(s.meeting_link)}" target="_blank" class="inline-block text-[11px] font-bold text-indigo-600 hover:underline">Join Video Call &rarr;</a>` : ''}
+                    </div>
+                `).join('');
+
+            document.getElementById('fa-scheme').innerHTML = schemes.map(s => `<option value="${s.id}">${escapeHtml(s.title)} (Max ${formatINR(s.max_grant_amount)})</option>`).join('');
+            document.getElementById('fa-business').innerHTML = businesses.length
+                ? businesses.map(b => `<option value="${b.id}">${escapeHtml(b.business_name)}</option>`).join('')
+                : '<option value="">No venture linked</option>';
+            document.getElementById('fm-mentor').innerHTML = mentors.map(m => `<option value="${m.id}">${escapeHtml(m.mentor_name)} — ${escapeHtml(m.expertise_domain)}</option>`).join('');
+
+            const tmr = new Date();
+            tmr.setDate(tmr.getDate() + 1);
+            tmr.setHours(17, 0, 0, 0);
+            document.getElementById('fm-time').value = tmr.toISOString().slice(0, 16);
+        }
+
+        async function submitFounderVenture(e) {
+            e.preventDefault();
+            try {
+                await authFetch('/api/businesses', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        business_name: document.getElementById('fv-name').value,
+                        category: document.getElementById('fv-category').value,
+                        stage: document.getElementById('fv-stage').value,
+                        city: document.getElementById('fv-city').value,
+                        annual_revenue: parseFloat(document.getElementById('fv-revenue').value),
+                        description: document.getElementById('fv-desc').value
+                    })
+                });
+                closeModal('venture-modal');
+                showToast('Startup venture registered!', 'success');
+                loadFounderWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function submitFounderSchemeApp(e) {
+            e.preventDefault();
+            try {
+                const bizVal = document.getElementById('fa-business').value;
+                await authFetch('/api/schemes/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        scheme_id: parseInt(document.getElementById('fa-scheme').value),
+                        business_id: bizVal ? parseInt(bizVal) : null,
+                        requested_amount: parseFloat(document.getElementById('fa-amount').value),
+                        notes: document.getElementById('fa-notes').value
+                    })
+                });
+                closeModal('founder-apply-modal');
+                showToast('Funding application submitted!', 'success');
+                loadFounderWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function submitFounderBooking(e) {
+            e.preventDefault();
+            try {
+                await authFetch('/api/mentors/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mentor_profile_id: parseInt(document.getElementById('fm-mentor').value),
+                        scheduled_at: new Date(document.getElementById('fm-time').value).toISOString(),
+                        meeting_agenda: document.getElementById('fm-agenda').value
+                    })
+                });
+                closeModal('founder-mentor-modal');
+                showToast('Mentor session confirmed!', 'success');
+                loadFounderWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+    </script>
+</body>
+</html>

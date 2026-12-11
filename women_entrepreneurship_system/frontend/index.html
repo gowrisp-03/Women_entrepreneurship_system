@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WE-Empower | Women Entrepreneurship System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        shakti: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-nav transition-all duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow-md shadow-rose-200">
+                        <i class="fa-solid fa-venus text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold tracking-tight text-slate-900 font-serif">WE-Empower</span>
+                        <span class="block text-xs font-semibold text-rose-600 tracking-wider uppercase">Women Entrepreneurship System</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1 font-medium text-slate-600 text-sm">
+                    <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-xl text-rose-600 font-semibold bg-rose-50 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </button>
+                    <button onclick="navigateTo('marketplace')" id="nav-marketplace" class="nav-btn px-4 py-2 rounded-xl hover:text-rose-600 hover:bg-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-store"></i> Marketplace
+                    </button>
+                    <button onclick="navigateTo('schemes')" id="nav-schemes" class="nav-btn px-4 py-2 rounded-xl hover:text-rose-600 hover:bg-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Schemes & Grants
+                    </button>
+                    <button onclick="navigateTo('mentors')" id="nav-mentors" class="nav-btn px-4 py-2 rounded-xl hover:text-rose-600 hover:bg-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-user-graduate"></i> Mentorship
+                    </button>
+                    <button onclick="navigateTo('forum')" id="nav-forum" class="nav-btn px-4 py-2 rounded-xl hover:text-rose-600 hover:bg-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-comments"></i> Community
+                    </button>
+                    <a href="/shop" class="px-4 py-2 rounded-xl text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping"></i> Shop App
+                    </a>
+                </nav>
+
+                <!-- User & Demo Switcher Controls -->
+                <div class="flex items-center gap-3">
+                    <!-- Quick Demo Role Switcher Dropdown (Viva / Showcase friendly) -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200">
+                            <i class="fa-solid fa-user-gear text-rose-500"></i>
+                            <span id="role-display-label">Role: Guest</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl py-2 hidden group-hover:block z-50">
+                            <div class="px-3 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Switch Demo Account</div>
+                            <button onclick="quickLogin('kavita@techsol.io', 'secret123')" class="w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-slate-800">🚀 Kavita Reddy</p>
+                                    <p class="text-slate-500 text-[11px]">Startup Venture (AuraTech AI)</p>
+                                </div>
+                                <span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded font-bold">Founder</span>
+                            </button>
+                            <button onclick="quickLogin('ananya@earthycrafts.com', 'secret123')" class="w-full text-left px-3 py-2 text-xs hover:bg-rose-50 flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-slate-800">👩‍💼 Ananya Sharma</p>
+                                    <p class="text-slate-500 text-[11px]">MSME Seller (Earthy Crafts)</p>
+                                </div>
+                                <span class="bg-rose-100 text-rose-700 text-[10px] px-2 py-0.5 rounded font-bold">Entrepreneur</span>
+                            </button>
+                            <button onclick="quickLogin('sunita@finmentor.com', 'secret123')" class="w-full text-left px-3 py-2 text-xs hover:bg-emerald-50 flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-slate-800">🎓 Sunita Singhania</p>
+                                    <p class="text-slate-500 text-[11px]">VC & Finance Mentor</p>
+                                </div>
+                                <span class="bg-emerald-100 text-emerald-700 text-[10px] px-2 py-0.5 rounded font-bold">Mentor</span>
+                            </button>
+                            <button onclick="quickLogin('admin@shakti.org', 'admin123')" class="w-full text-left px-3 py-2 text-xs hover:bg-purple-50 flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-slate-800">🛡️ Admin Director</p>
+                                    <p class="text-slate-500 text-[11px]">National Mission Cell</p>
+                                </div>
+                                <span class="bg-purple-100 text-purple-700 text-[10px] px-2 py-0.5 rounded font-bold">Admin</span>
+                            </button>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <button onclick="logoutUser()" class="w-full text-left px-3 py-1.5 text-xs text-rose-600 font-semibold hover:bg-rose-50 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Notification Bell (filled by notifications.js when signed in) -->
+                    <div id="notif-bell-mount"></div>
+
+                    <!-- Auth Button -->
+                    <div id="auth-btn-area">
+                        <div class="flex items-center gap-2">
+                            <button onclick="openModal('register-modal')" class="border border-rose-200 text-rose-700 hover:bg-rose-50 text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+                                Create Account
+                            </button>
+                            <button onclick="openModal('login-modal')" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Dynamic Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="space-y-10">
+            <!-- Dynamic Role-Aware Hero Banner -->
+            <div id="dashboard-hero" class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-900 via-rose-800 to-pink-800 text-white p-8 sm:p-12 shadow-xl transition-all">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span id="hero-role-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 text-white border border-white/25">
+                        <i class="fa-solid fa-sparkles text-amber-300"></i> Empowering 10,000+ Women Founders
+                    </span>
+                    <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold font-serif leading-tight">
+                        Turn Your Passion into a Thriving Enterprise.
+                    </h1>
+                    <p id="hero-subtitle" class="text-white/90 text-base sm:text-lg leading-relaxed">
+                        Access capital grants, expert one-on-one mentorship, a verified marketplace for your products, and a national network of inspiring peers.
+                    </p>
+                    <div id="hero-actions" class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="navigateTo('schemes')" class="bg-white text-rose-800 hover:bg-rose-50 font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-calculator"></i> Check Grants Eligibility
+                        </button>
+                        <button onclick="navigateTo('marketplace')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-6 py-3 rounded-xl border border-white/25 transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-bag-shopping"></i> Browse Marketplace
+                        </button>
+                    </div>
+                </div>
+                <!-- Background decorative elements -->
+                <div class="absolute -right-10 -bottom-10 opacity-15 pointer-events-none">
+                    <i id="hero-bg-icon" class="fa-solid fa-award text-[320px]"></i>
+                </div>
+            </div>
+
+            <!-- Role-Specific / Platform Metrics Cards -->
+            <div id="dashboard-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm card-hover flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-building-wheat"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Enterprises</p>
+                        <p id="stat-businesses" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm card-hover flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Active Schemes</p>
+                        <p id="stat-schemes" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm card-hover flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Products Listed</p>
+                        <p id="stat-products" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm card-hover flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-handshake-angle"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Verified Mentors</p>
+                        <p id="stat-mentors" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role-Specific Workspace Panel (Founder / Entrepreneur / Mentor / Admin / Guest) -->
+            <div id="role-workspace" class="space-y-6">
+                <!-- Populated dynamically based on authenticated role -->
+            </div>
+
+            <!-- Spotlight: Featured Government Schemes -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900">Flagship Government Schemes</h2>
+                        <p class="text-sm text-slate-500">Subsidies, grants, and collateral-free credit programs for women founders</p>
+                    </div>
+                    <button onclick="navigateTo('schemes')" class="text-sm font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                        View All Schemes <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="dashboard-schemes-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Spotlight: Trending Marketplace Creations -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900">Artisan Creations & Products</h2>
+                        <p class="text-sm text-slate-500">Support women-owned sustainable brands and handcrafted goods directly</p>
+                    </div>
+                    <button onclick="navigateTo('marketplace')" class="text-sm font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                        Explore Marketplace <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="dashboard-products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MARKETPLACE ==================== -->
+        <section id="view-marketplace" class="hidden space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold font-serif text-slate-900">Artisan & Venture Marketplace</h2>
+                    <p class="text-slate-500 text-sm">Discover and buy handcrafted, organic, and tech products crafted by women innovators</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="openRegisterBusinessModal()" class="bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 font-semibold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-shop"></i> Register Business
+                    </button>
+                    <button onclick="openModal('add-product-modal')" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> List Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center gap-4 justify-between">
+                <!-- Search input -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="marketplace-search" oninput="filterMarketplace()" placeholder="Search products or crafts..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+
+                <!-- Category Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 text-xs font-semibold">
+                    <button onclick="setMarketplaceCategory('All')" class="market-pill px-3 py-2 rounded-xl bg-rose-600 text-white">All</button>
+                    <button onclick="setMarketplaceCategory('Handicrafts & Decor')" class="market-pill px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Handicrafts</button>
+                    <button onclick="setMarketplaceCategory('Food & Beverage')" class="market-pill px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Food & Organic</button>
+                    <button onclick="setMarketplaceCategory('Tech & Healthcare')" class="market-pill px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Tech & Health</button>
+                    <button onclick="setMarketplaceCategory('Fashion & Apparel')" class="market-pill px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Textiles & Apparel</button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="marketplace-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: SCHEMES & GRANTS ==================== -->
+        <section id="view-schemes" class="hidden space-y-8">
+            <div>
+                <h2 class="text-3xl font-extrabold font-serif text-slate-900">Government Schemes & Capital Grants</h2>
+                <p class="text-slate-500 text-sm">Financial assistance, low-interest seed credit, and subsidies curated for women founders</p>
+            </div>
+
+            <!-- Interactive Smart Eligibility Checker Box -->
+            <div class="bg-gradient-to-br from-white to-rose-50/50 p-6 sm:p-8 rounded-3xl border border-rose-200/80 shadow-md">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Smart Scheme Eligibility Calculator</h3>
+                        <p class="text-xs text-slate-500">Enter your business parameters to find matching central and state assistance programs</p>
+                    </div>
+                </div>
+
+                <form id="eligibility-form" onsubmit="calculateEligibility(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Business Sector</label>
+                        <select id="el-category" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                            <option value="Manufacturing">Manufacturing & Crafts</option>
+                            <option value="Food & Beverage">Food & Agribusiness</option>
+                            <option value="Services">Services & Consulting</option>
+                            <option value="Tech">Tech & AI Healthcare</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Operating Tenure (Months)</label>
+                        <input type="number" id="el-tenure" value="6" min="0" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Annual Turnover (₹)</label>
+                        <input type="number" id="el-revenue" value="800000" min="0" step="50000" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Funding Required (₹)</label>
+                        <input type="number" id="el-funding" value="1000000" min="10000" step="50000" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i> Evaluate Eligibility Matches
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Eligibility Results Drawer -->
+                <div id="eligibility-results" class="hidden mt-6 pt-6 border-t border-rose-200">
+                    <h4 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> Matched Programs for Your Enterprise:
+                    </h4>
+                    <div id="eligibility-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Schemes Catalog -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold font-serif text-slate-900">National Directory of Schemes</h3>
+                    <button onclick="loadUserApplications()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg border border-rose-200 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left"></i> My Submitted Applications
+                    </button>
+                </div>
+                <div id="schemes-list-container" class="space-y-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: MENTORSHIP ==================== -->
+        <section id="view-mentors" class="hidden space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold font-serif text-slate-900">Mentorship & Advisory Hub</h2>
+                    <p class="text-slate-500 text-sm">Connect with seasoned venture partners, marketers, and technical mentors for 1-on-1 guidance</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="loadMySessions()" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-rose-600"></i> My Scheduled Sessions
+                    </button>
+                    <button onclick="openMentorProfileModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Join as a Mentor
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mentor Domain Filters -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 text-xs font-semibold">
+                <button onclick="filterMentors('All')" class="mentor-pill px-4 py-2 rounded-xl bg-rose-600 text-white">All Domains</button>
+                <button onclick="filterMentors('Finance')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Finance & Pitching</button>
+                <button onclick="filterMentors('Marketing')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Marketing & D2C</button>
+                <button onclick="filterMentors('Tech')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Tech & Healthcare</button>
+                <button onclick="filterMentors('Legal')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Legal & Compliance</button>
+                <button onclick="filterMentors('Operations')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Operations & Supply Chain</button>
+                <button onclick="filterMentors('Export')" class="mentor-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Export & Global Trade</button>
+            </div>
+
+            <!-- Mentors Grid -->
+            <div id="mentors-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: COMMUNITY FORUM ==================== -->
+        <section id="view-forum" class="hidden space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold font-serif text-slate-900">Community & Success Stories</h2>
+                    <p class="text-slate-500 text-sm">Ask questions, share milestones, exchange operational vendor contacts, and celebrate wins</p>
+                </div>
+                <button onclick="openModal('new-post-modal')" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-feather-pointed"></i> Share Story / Ask Question
+                </button>
+            </div>
+
+            <!-- Forum Posts List -->
+            <div id="forum-posts-container" class="space-y-4 max-w-4xl mx-auto">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-20 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white text-sm">
+                    <i class="fa-solid fa-venus"></i>
+                </div>
+                <p class="text-xs text-slate-600 font-medium">WE-Empower • Women Entrepreneurship System | Major Academic Project</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-semibold text-slate-500">
+                <a href="/docs" target="_blank" class="text-rose-600 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-code"></i> Interactive Swagger API (/docs)
+                </a>
+                <span>•</span>
+                <span class="text-slate-400">Python + FastAPI + SQLite</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Customer help chat -->
+    <section id="help-chat" class="help-chat" aria-label="Customer help assistant">
+        <div id="help-chat-panel" class="help-chat-panel" hidden>
+            <div class="help-chat-header">
+                <div>
+                    <p class="help-chat-title">WE-Empower Assistant</p>
+                    <p class="help-chat-subtitle">Ask about products, schemes, or getting started</p>
+                </div>
+                <button id="help-chat-close" class="help-chat-icon-button" type="button" aria-label="Close chat">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="help-chat-messages" class="help-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+                <div class="help-chat-message assistant">Hello! I can help you find products, learn about schemes, or connect with a mentor. What would you like to know?</div>
+            </div>
+            <div class="help-chat-suggestions" aria-label="Suggested questions">
+                <button type="button" data-chat-question="How do I browse and order products?">Browse and order</button>
+                <button type="button" data-chat-question="How can I check scheme eligibility?">Scheme eligibility</button>
+            </div>
+            <form id="help-chat-form" class="help-chat-form">
+                <label class="sr-only" for="help-chat-input">Type your question</label>
+                <input id="help-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Type your question..." required>
+                <button id="help-chat-mic" class="help-chat-icon-button" type="button" aria-label="Ask by voice" title="Ask by voice">
+                    <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                </button>
+                <button id="help-chat-speech" class="help-chat-icon-button" type="button" aria-label="Turn spoken replies on" title="Turn spoken replies on" aria-pressed="false">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                </button>
+                <button class="help-chat-send" type="submit" aria-label="Send question">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                </button>
+            </form>
+            <p id="help-chat-status" class="help-chat-status" aria-live="polite">Voice input works in supported browsers.</p>
+        </div>
+        <button id="help-chat-toggle" class="help-chat-toggle" type="button" aria-expanded="false" aria-controls="help-chat-panel">
+            <i class="fa-solid fa-comments" aria-hidden="true"></i>
+            <span>Need help?</span>
+        </button>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Login / Sign In Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('login-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl mx-auto flex items-center justify-center text-xl mb-2">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-2xl font-bold font-serif text-slate-900">Sign In to WE-Empower</h3>
+                <p class="text-xs text-slate-500 mt-1">Access your business dashboard and funding pipeline</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input type="email" id="login-email" required value="ananya@earthycrafts.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="login-password" required value="secret123" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-500">Demo shortcuts: Use the <strong>Role Switcher</strong> in the top navbar to instantly sign in as Founder, Entrepreneur, Mentor, or Admin!</p>
+                <button type="button" onclick="closeModal('login-modal'); openModal('register-modal')" class="mt-3 text-sm font-bold text-rose-600 hover:text-rose-800">
+                    New to WE-Empower? Create an account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1b. Create Account Modal -->
+    <div id="register-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('register-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl mx-auto flex items-center justify-center text-xl mb-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h3 class="text-2xl font-bold font-serif text-slate-900">Create an Account</h3>
+                <p class="text-xs text-slate-500 mt-1">Join WE-Empower and start your journey</p>
+            </div>
+
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name</label>
+                    <input type="text" id="register-name" required minlength="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500" placeholder="Your full name">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input type="email" id="register-email" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500" placeholder="you@example.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phone Number</label>
+                    <input type="tel" id="register-phone" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500" placeholder="+91 98765 43210">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Type</label>
+                    <select id="register-role" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500">
+                        <option value="founder">Startup Founder (Tech / Scalable Venture)</option>
+                        <option value="entrepreneur">Entrepreneur (Artisan / MSME Business)</option>
+                        <option value="mentor">Mentor / Advisor</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+                        <input type="password" id="register-password" required minlength="6" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500" placeholder="At least 6 characters">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Confirm Password</label>
+                        <input type="password" id="register-confirm-password" required minlength="6" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rose-500" placeholder="Repeat password">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+                <button type="button" onclick="closeModal('register-modal'); openModal('login-modal')" class="text-sm font-bold text-rose-600 hover:text-rose-800">
+                    Already have an account? Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Order Inquiry / Buy Modal -->
+    <div id="inquiry-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('inquiry-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Direct Buyer Lead</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1" id="inquiry-product-title">Product Inquiry</h3>
+                <p class="text-xs text-slate-500">Directly connect with the woman artisan/founder to purchase or place a bulk order.</p>
+            </div>
+
+            <form onsubmit="handleInquirySubmit(event)" class="space-y-3">
+                <input type="hidden" id="inquiry-product-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Your Name</label>
+                    <input type="text" id="inq-name" required placeholder="e.g. Meera Joshi" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email</label>
+                        <input type="email" id="inq-email" required placeholder="meera@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phone Number</label>
+                        <input type="tel" id="inq-phone" placeholder="+91 98765 43210" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Quantity Desired</label>
+                    <input type="number" id="inq-qty" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Customization or Delivery Note</label>
+                    <textarea id="inq-message" rows="3" placeholder="I'd love to order this for our office gifting / need delivery in Mumbai..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Send Inquiry to Artisan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Book Mentorship Session Modal -->
+    <div id="book-mentor-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('book-mentor-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">1-on-1 Advisory Session</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1" id="book-mentor-name">Book Advisory Consultation</h3>
+                <p class="text-xs text-slate-500">Select an agenda and consultation time. A secure Jitsi video room will be scheduled.</p>
+            </div>
+
+            <form onsubmit="handleBookingSubmit(event)" class="space-y-4">
+                <input type="hidden" id="book-mentor-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Preferred Date & Time</label>
+                    <input type="datetime-local" id="book-datetime" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Session Agenda & Specific Questions</label>
+                    <textarea id="book-agenda" required rows="3" placeholder="e.g. Need feedback on our seed pitch deck and pricing model for institutional investors..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Confirm Mentorship Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Apply for Scheme Modal -->
+    <div id="apply-scheme-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('apply-scheme-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Government Grant Application</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1" id="apply-scheme-title">Apply for Scheme</h3>
+                <p class="text-xs text-slate-500">Submit your financial grant or loan application for verification.</p>
+            </div>
+
+            <form onsubmit="handleSchemeApplicationSubmit(event)" class="space-y-4">
+                <input type="hidden" id="apply-scheme-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Requested Funding Amount (₹)</label>
+                    <input type="number" id="apply-amount" required value="500000" min="10000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Proposal Summary / Business Plan Highlights</label>
+                    <textarea id="apply-notes" required rows="3" placeholder="Briefly describe how this capital grant/loan will be utilized to purchase machinery, hire weavers, or expand inventory..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Submit Formal Application
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. List New Product Modal -->
+    <div id="add-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('add-product-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Marketplace Catalog</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1">List a New Product or Service</h3>
+                <p class="text-xs text-slate-500">Showcase your creations to direct customers and institutional buyers.</p>
+            </div>
+
+            <form onsubmit="handleAddProductSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Product Title</label>
+                    <input type="text" id="prod-title" required placeholder="e.g. Handcrafted Rosewood Tea Box" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Price (₹)</label>
+                        <input type="number" id="prod-price" required value="899" min="1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
+                        <select id="prod-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                            <option value="Handicrafts & Decor">Handicrafts & Decor</option>
+                            <option value="Food & Beverage">Food & Beverage</option>
+                            <option value="Fashion & Apparel">Fashion & Apparel</option>
+                            <option value="Tech & Healthcare">Tech & Healthcare</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Image URL</label>
+                    <input type="url" id="prod-image" placeholder="https://images.unsplash.com/..." value="https://images.unsplash.com/photo-1544816155-12df9643f363?w=500" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Product Description</label>
+                    <textarea id="prod-desc" required rows="3" placeholder="Tell buyers about the artisan technique, ingredients, or value proposition..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Publish to Marketplace
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Register Enterprise Modal -->
+    <div id="register-business-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('register-business-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Founder Portal</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1">Register Your Enterprise</h3>
+                <p class="text-xs text-slate-500">Create an official profile to unlock government scheme access and marketplace selling.</p>
+            </div>
+
+            <form onsubmit="handleRegisterBusinessSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Enterprise Name</label>
+                    <input type="text" id="biz-name" required placeholder="e.g. Sahaja Weaves & Silks" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sector</label>
+                        <select id="biz-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                            <option value="Handicrafts & Decor">Handicrafts & Decor</option>
+                            <option value="Food & Beverage">Food & Beverage</option>
+                            <option value="Fashion & Apparel">Fashion & Apparel</option>
+                            <option value="Tech & Healthcare">Tech & Healthcare</option>
+                            <option value="Services & Logistics">Services & Logistics</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Stage</label>
+                        <select id="biz-stage" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                            <option value="Early Stage">Early Stage</option>
+                            <option value="Growth">Growth</option>
+                            <option value="Ideation">Ideation</option>
+                            <option value="Scaled">Scaled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">City</label>
+                        <input type="text" id="biz-city" required placeholder="e.g. Jaipur" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Annual Revenue (₹)</label>
+                        <input type="number" id="biz-revenue" value="500000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mission & Business Description</label>
+                    <textarea id="biz-desc" required rows="3" placeholder="What does your business produce? How many women does it employ?" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Submit Enterprise Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Community New Post Modal -->
+    <div id="new-post-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative">
+            <button onclick="closeModal('new-post-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded">Peer Network</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1">Start a Conversation</h3>
+                <p class="text-xs text-slate-500">Share lessons learned, milestone successes, or seek advice from other founders.</p>
+            </div>
+
+            <form onsubmit="handleCreatePostSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Topic Title</label>
+                    <input type="text" id="post-title" required placeholder="e.g. Recommended packaging suppliers for glass bottles?" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tag / Category</label>
+                    <select id="post-tag" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500">
+                        <option value="Success Story">🌟 Success Story</option>
+                        <option value="Funding">💰 Funding & Grants</option>
+                        <option value="Marketing">📢 Marketing & Sales</option>
+                        <option value="Legal">⚖️ Legal & Regulatory</option>
+                        <option value="General">💬 General Discussion</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Details</label>
+                    <textarea id="post-content" required rows="4" placeholder="Write your post here..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-rose-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Post to Community
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. Become / Update Mentor Profile Modal -->
+    <div id="become-mentor-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('become-mentor-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Advisory Profile</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1">Mentor & Advisor Profile</h3>
+                <p class="text-xs text-slate-500">Publish or update your advisory profile for women founders.</p>
+            </div>
+            <form onsubmit="handleMentorProfileSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Designation / Title</label>
+                    <input type="text" id="mentor-title" required placeholder="e.g. Venture Partner & Financial Advisor" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Expertise Domain</label>
+                        <select id="mentor-domain" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                            <option value="Finance & Seed Pitching">Finance & Seed Pitching</option>
+                            <option value="Marketing & Brand Strategy">Marketing & Brand Strategy</option>
+                            <option value="Tech & Healthcare">Tech & Healthcare</option>
+                            <option value="Legal & Compliance">Legal & Compliance</option>
+                            <option value="Operations & Supply Chain">Operations & Supply Chain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Years Experience</label>
+                        <input type="number" id="mentor-exp" value="8" min="1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Hourly Rate (₹, 0 = Free)</label>
+                        <input type="number" id="mentor-rate" value="0" min="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Availability</label>
+                        <input type="text" id="mentor-avail" value="Weekends & Evenings" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Advisory Bio</label>
+                    <textarea id="mentor-bio" required rows="3" placeholder="Describe how you help founders and entrepreneurs..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Save Mentor Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 9. Admin Create Scheme Modal -->
+    <div id="create-scheme-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter border border-slate-200 relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('create-scheme-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded">Admin Governance</span>
+                <h3 class="text-xl font-bold font-serif text-slate-900 mt-1">Publish New Government Scheme</h3>
+                <p class="text-xs text-slate-500">Add a grant, subsidy, or credit scheme to the national directory.</p>
+            </div>
+            <form onsubmit="handleCreateSchemeSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Scheme Title</label>
+                    <input type="text" id="scheme-title" required placeholder="e.g. Women Tech Innovation Grant" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ministry / Body</label>
+                        <input type="text" id="scheme-ministry" required placeholder="Ministry of MSME" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
+                        <select id="scheme-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                            <option value="Capital Grant">Capital Grant</option>
+                            <option value="Collateral-free Loan">Collateral-free Loan</option>
+                            <option value="Subsidy & Grant">Subsidy & Grant</option>
+                            <option value="Soft Loan">Soft Loan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Max Grant (₹)</label>
+                        <input type="number" id="scheme-max" required value="1500000" min="1000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Min Age (Mo)</label>
+                        <input type="number" id="scheme-age" required value="0" min="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Target Sector</label>
+                        <input type="text" id="scheme-sector" required value="All" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Eligibility Criteria</label>
+                    <input type="text" id="scheme-eligibility" required placeholder="Women-owned enterprise with >= 51% equity" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description</label>
+                    <textarea id="scheme-desc" required rows="2" placeholder="Overview of funding support and benefits..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">
+                    Publish Scheme
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Frontend Logic Application Script -->
+    <!-- Price Comparison Modal -->
+    <div id="compare-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+            <button onclick="closeModal('compare-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600" aria-label="Close">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="compare-body"></div>
+        </div>
+    </div>
+
+    <script src="/static/notifications.js"></script>
+    <script src="/static/app.js"></script>
+    <script src="/static/help-chat.js"></script>
+</body>
+</html>

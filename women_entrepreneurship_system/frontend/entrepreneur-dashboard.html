@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrepreneur Dashboard | WE-Empower</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col antialiased">
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+    <header id="role-navbar" class="sticky top-0 z-40 glass-nav"></header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="role-guard" class="hidden"></div>
+
+        <div id="role-content" class="hidden space-y-8">
+            <!-- Entrepreneur Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-900 via-rose-800 to-pink-800 text-white p-8 sm:p-10 shadow-xl">
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/25">
+                        <i class="fa-solid fa-store text-amber-300"></i> Entrepreneur Dashboard • MSME & Artisan Storefront
+                    </span>
+                    <h1 id="ent-greeting" class="text-3xl sm:text-4xl font-extrabold font-serif">Entrepreneur Seller Portal</h1>
+                    <p class="text-rose-100 text-sm sm:text-base">Manage your enterprises, publish products to the marketplace, process buyer order inquiries, and apply for MSME subsidies.</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="openModal('ent-product-modal')" class="bg-white text-rose-800 hover:bg-rose-50 font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
+                            <i class="fa-solid fa-plus mr-1"></i> List New Product
+                        </button>
+                        <button onclick="openModal('ent-biz-modal')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-xl border border-white/25 text-sm transition">
+                            <i class="fa-solid fa-shop mr-1"></i> Register Enterprise
+                        </button>
+                        <button onclick="openModal('ent-scheme-modal')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-xl border border-white/25 text-sm transition">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Apply for MSME Subsidy
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute -right-8 -bottom-8 opacity-15 pointer-events-none">
+                    <i class="fa-solid fa-shop text-[240px]"></i>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div id="ent-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+
+            <!-- Workspace Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: Enterprises & Products -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-rose-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Business Profile</span>
+                                <h2 class="text-xl font-bold font-serif text-slate-900">My Enterprises</h2>
+                            </div>
+                            <button onclick="openModal('ent-biz-modal')" class="text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-2 rounded-xl">+ Register</button>
+                        </div>
+                        <div id="ent-biz-list" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold font-serif text-slate-900">My Listed Products</h3>
+                            <span class="flex items-center gap-3"><a href="/product-qr?mine=1" target="_blank" class="text-xs font-bold text-slate-600 hover:text-rose-600"><i class="fa-solid fa-qrcode"></i> Print QR tags</a>
+                            <button onclick="openModal('ent-product-modal')" class="text-xs font-bold text-rose-600 hover:underline">+ Add Product</button></span>
+                        </div>
+                        <div id="ent-products-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Customer Orders, UPI, Buyer Inquiries & Subsidies -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-emerald-200 shadow-sm space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Customer Shop Orders</span>
+                                <h2 class="text-xl font-bold font-serif text-slate-900">Orders &amp; UPI Payments</h2>
+                            </div>
+                            <a href="/shop" target="_blank" class="text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-2 rounded-xl whitespace-nowrap"><i class="fa-solid fa-mobile-screen mr-1"></i> Open shop</a>
+                        </div>
+                        <div id="ent-upi-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2"></div>
+                        <div id="ent-orders-list" class="space-y-3 max-h-[28rem] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-amber-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Order Fulfillment</span>
+                                <h2 class="text-xl font-bold font-serif text-slate-900">Incoming Buyer Inquiries</h2>
+                            </div>
+                        </div>
+                        <div id="ent-inquiries-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold font-serif text-slate-900">My MSME Scheme Applications</h3>
+                            <button onclick="openModal('ent-scheme-modal')" class="text-xs font-bold text-rose-600 hover:underline">+ Apply</button>
+                        </div>
+                        <div id="ent-apps-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Register Business Modal -->
+    <div id="ent-biz-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('ent-biz-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Register Enterprise</h3>
+            <form onsubmit="submitEntBusiness(event)" class="space-y-3">
+                <input type="text" id="eb-name" required placeholder="Enterprise Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="eb-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <option value="Handicrafts & Decor">Handicrafts & Decor</option>
+                        <option value="Food & Beverage">Food & Beverage</option>
+                        <option value="Fashion & Apparel">Fashion & Apparel</option>
+                        <option value="Services & Logistics">Services & Logistics</option>
+                    </select>
+                    <select id="eb-stage" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <option value="Early Stage">Early Stage</option>
+                        <option value="Growth">Growth</option>
+                        <option value="Ideation">Ideation</option>
+                        <option value="Scaled">Scaled</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="eb-city" required placeholder="City (e.g. Jaipur)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                    <input type="number" id="eb-revenue" value="500000" min="0" placeholder="Annual Revenue (₹)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+                <textarea id="eb-desc" required rows="3" placeholder="Products, artisan craft, and business overview..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">Save Enterprise</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="ent-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('ent-product-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Publish Product to Marketplace</h3>
+            <form onsubmit="submitEntProduct(event)" class="space-y-3">
+                <select id="ep-biz" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+                <input type="text" id="ep-title" required placeholder="Product Title" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <div class="grid grid-cols-3 gap-3">
+                    <input type="number" id="ep-price" required value="799" min="1" placeholder="Price (₹)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                    <input type="number" id="ep-stock" required value="20" min="1" placeholder="Stock" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                    <select id="ep-cat" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                        <option value="Handicrafts & Decor">Handicrafts</option>
+                        <option value="Food & Beverage">Food</option>
+                        <option value="Fashion & Apparel">Apparel</option>
+                    </select>
+                </div>
+                <input type="url" id="ep-image" value="https://images.unsplash.com/photo-1544816155-12df9643f363?w=500" placeholder="Image URL" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <textarea id="ep-desc" required rows="3" placeholder="Materials, dimensions, artisan story..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">Publish Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Apply Subsidy Modal -->
+    <div id="ent-scheme-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl modal-enter relative">
+            <button onclick="closeModal('ent-scheme-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-bold font-serif text-slate-900 mb-4">Apply for MSME Scheme / Subsidy</h3>
+            <form onsubmit="submitEntSchemeApp(event)" class="space-y-3">
+                <select id="es-scheme" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+                <input type="number" id="es-amount" required value="500000" min="10000" placeholder="Requested Amount (₹)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <textarea id="es-notes" required rows="3" placeholder="Inventory, machinery, or artisan expansion plan..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">Submit Application</button>
+            </form>
+        </div>
+    </div>
+
+    <section id="help-chat" class="help-chat" aria-label="Customer help assistant">
+        <div id="help-chat-panel" class="help-chat-panel" hidden>
+            <div class="help-chat-header">
+                <div>
+                    <p class="help-chat-title">WE-Empower Assistant</p>
+                    <p class="help-chat-subtitle">Ask about products, schemes, or getting started</p>
+                </div>
+                <button id="help-chat-close" class="help-chat-icon-button" type="button" aria-label="Close chat">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="help-chat-messages" class="help-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+                <div class="help-chat-message assistant">Hello! I can help you find products, learn about schemes, or connect with a mentor. What would you like to know?</div>
+            </div>
+            <div class="help-chat-suggestions" aria-label="Suggested questions">
+                <button type="button" data-chat-question="How do I browse and order products?">Browse and order</button>
+                <button type="button" data-chat-question="How can I check scheme eligibility?">Scheme eligibility</button>
+            </div>
+            <form id="help-chat-form" class="help-chat-form">
+                <label class="sr-only" for="help-chat-input">Type your question</label>
+                <input id="help-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Type your question..." required>
+                <button id="help-chat-mic" class="help-chat-icon-button" type="button" aria-label="Ask by voice" title="Ask by voice">
+                    <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                </button>
+                <button id="help-chat-speech" class="help-chat-icon-button" type="button" aria-label="Turn spoken replies on" title="Turn spoken replies on" aria-pressed="false">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                </button>
+                <button class="help-chat-send" type="submit" aria-label="Send question">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                </button>
+            </form>
+            <p id="help-chat-status" class="help-chat-status" aria-live="polite">Voice input works in supported browsers.</p>
+        </div>
+        <button id="help-chat-toggle" class="help-chat-toggle" type="button" aria-expanded="false" aria-controls="help-chat-panel">
+            <i class="fa-solid fa-comments" aria-hidden="true"></i>
+            <span>Need help?</span>
+        </button>
+    </section>
+
+    <script src="/static/dashboard-common.js"></script>
+    <script src="/static/notifications.js"></script>
+    <script src="/static/help-chat.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initRolePage('entrepreneur', loadEntrepreneurWorkspace);
+        });
+
+        async function loadEntrepreneurWorkspace(user) {
+            document.getElementById('ent-greeting').innerText = `Welcome, ${user.full_name} — Entrepreneur Seller Portal`;
+            const [businesses, products, inquiries, apps, schemes] = await Promise.all([
+                authFetch('/api/businesses/my').catch(() => []),
+                authFetch('/api/my/products').catch(() => []),
+                authFetch('/api/my/inquiries').catch(() => []),
+                authFetch('/api/schemes/applications/my').catch(() => []),
+                authFetch('/api/schemes').catch(() => [])
+            ]);
+
+            document.getElementById('ent-kpis').innerHTML = [
+                { label: 'My Enterprises', value: businesses.length, icon: 'fa-shop', bg: 'bg-rose-50', text: 'text-rose-600' },
+                { label: 'Listed Products', value: products.length, icon: 'fa-tags', bg: 'bg-blue-50', text: 'text-blue-600' },
+                { label: 'Buyer Inquiries', value: inquiries.length, icon: 'fa-cart-shopping', bg: 'bg-amber-50', text: 'text-amber-600' },
+                { label: 'Scheme Applications', value: apps.length, icon: 'fa-file-signature', bg: 'bg-emerald-50', text: 'text-emerald-600' }
+            ].map(c => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl ${c.bg} ${c.text} flex items-center justify-center text-xl"><i class="fa-solid ${c.icon}"></i></div>
+                    <div><p class="text-xs font-semibold text-slate-500 uppercase">${c.label}</p><p class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(String(c.value))}</p></div>
+                </div>
+            `).join('');
+
+            document.getElementById('ent-biz-list').innerHTML = businesses.length === 0
+                ? '<p class="text-xs text-slate-500 p-4 bg-slate-50 rounded-2xl">No enterprise registered yet.</p>'
+                : businesses.map(b => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-rose-50/30 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-base font-bold text-slate-900">${escapeHtml(b.business_name)}</h4>
+                            ${statusBadgeHtml(b.is_verified ? 'Verified' : 'Pending')}
+                        </div>
+                        <p class="text-xs text-slate-500">${escapeHtml(b.category)} • ${escapeHtml(b.city || 'India')} • Stage: ${escapeHtml(b.stage)}</p>
+                        <p class="text-xs text-slate-600">${escapeHtml(b.description)}</p>
+                    </div>
+                `).join('');
+
+            document.getElementById('ent-products-list').innerHTML = products.length === 0
+                ? '<p class="text-xs text-slate-400">No products listed yet.</p>'
+                : products.map(p => `
+                    <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center gap-3">
+                        <img src="${escapeHtml(p.image_url)}" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-slate-200">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(p.business_name)} • Stock: ${p.inventory_count}</p>
+                        </div>
+                        <span class="text-xs font-extrabold text-rose-700">${formatINR(p.price)}</span>
+                        <a href="/product-qr?id=${p.id}" target="_blank" title="Get QR code for this product" class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center"><i class="fa-solid fa-qrcode"></i></a>
+                    </div>
+                `).join('');
+
+            document.getElementById('ent-inquiries-list').innerHTML = inquiries.length === 0
+                ? '<p class="text-xs text-slate-400 p-4 bg-slate-50 rounded-2xl">No buyer order inquiries yet.</p>'
+                : inquiries.map(inq => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(inq.customer_name)} (${escapeHtml(inq.customer_email)})</span>
+                            ${statusBadgeHtml(inq.status)}
+                        </div>
+                        <p class="text-xs text-slate-600">Qty: <strong>${inq.quantity}</strong> • ${escapeHtml(inq.message || 'No note')}</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="updateInquiry(${inq.id}, 'Contacted')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold">Contacted</button>
+                            <button onclick="updateInquiry(${inq.id}, 'Completed')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Completed</button>
+                            <button onclick="updateInquiry(${inq.id}, 'Cancelled')" class="px-2.5 py-1 rounded-lg bg-slate-300 hover:bg-slate-400 text-slate-800 text-[11px] font-bold">Cancel</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            document.getElementById('ent-apps-list').innerHTML = apps.length === 0
+                ? '<p class="text-xs text-slate-400">No applications yet.</p>'
+                : apps.map(a => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-800 truncate pr-2">${escapeHtml(a.scheme_title)} (${formatINR(a.requested_amount)})</span>
+                        ${statusBadgeHtml(a.status)}
+                    </div>
+                `).join('');
+
+            loadShopOrders();
+
+            document.getElementById('ep-biz').innerHTML = businesses.length
+                ? businesses.map(b => `<option value="${b.id}">${escapeHtml(b.business_name)}</option>`).join('')
+                : '<option value="">Register an enterprise first</option>';
+            document.getElementById('es-scheme').innerHTML = schemes.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+        }
+
+        // ---------- customer shop orders & UPI ----------
+        const ORDER_ACTIONS = {
+            'Payment Submitted': [['Paid', 'Confirm payment received', 'bg-emerald-600 hover:bg-emerald-700 text-white'], ['Cancelled', 'Reject / cancel', 'bg-slate-200 hover:bg-slate-300 text-slate-800']],
+            'Pending Payment': [['Paid', 'Mark paid', 'bg-emerald-600 hover:bg-emerald-700 text-white'], ['Cancelled', 'Cancel', 'bg-slate-200 hover:bg-slate-300 text-slate-800']],
+            'Paid': [['Shipped', 'Mark shipped', 'bg-blue-600 hover:bg-blue-700 text-white']],
+            'Shipped': [['Delivered', 'Mark delivered', 'bg-emerald-600 hover:bg-emerald-700 text-white']]
+        };
+
+        async function loadShopOrders() {
+            const [orders, profiles] = await Promise.all([
+                authFetch('/api/seller/orders').catch(() => []),
+                authFetch('/api/seller/payment-profiles').catch(() => [])
+            ]);
+            document.getElementById('ent-upi-box').innerHTML = profiles.length === 0
+                ? '<p class="text-xs text-slate-500">Register an enterprise to start receiving customer payments.</p>'
+                : `<p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-qrcode text-emerald-600"></i> Where customers pay you (UPI ID)</p>` + profiles.map(p => `
+                    <form onsubmit="saveUpi(event, ${p.business_id})" class="flex flex-wrap gap-2 items-center">
+                        <span class="text-[11px] font-semibold text-slate-500 w-full sm:w-auto sm:min-w-[7rem] truncate">${escapeHtml(p.business_name)}</span>
+                        <input name="upi" required value="${escapeHtml(p.upi_id)}" placeholder="yourname@bank" class="flex-1 min-w-[9rem] border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                        <input name="payee" value="${escapeHtml(p.payee_name)}" placeholder="Name shown to customer" class="flex-1 min-w-[9rem] border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                        <button class="bg-slate-900 text-white text-xs font-bold rounded-xl px-3 py-1.5">Save</button>
+                    </form>
+                    ${p.upi_id ? '' : '<p class="text-[11px] text-amber-600">Add your UPI ID so customers can pay you by QR.</p>'}`).join('');
+
+            const open = orders.filter(o => ['Pending Payment', 'Payment Submitted'].includes(o.status)).length;
+            document.getElementById('ent-orders-list').innerHTML = orders.length === 0
+                ? '<p class="text-xs text-slate-400 p-4 bg-slate-50 rounded-2xl">No customer orders yet. Share your shop link: <b>/shop</b></p>'
+                : orders.map(o => `
+                    <div class="p-4 rounded-2xl border ${o.status === 'Payment Submitted' ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-slate-50/70'} space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-slate-900">${escapeHtml(o.order_no)} · ${formatINR(o.total_amount)}</span>
+                            ${statusBadgeHtml(o.status)}
+                        </div>
+                        <p class="text-xs text-slate-600">${o.items.map(i => `${escapeHtml(i.title)} × ${i.quantity}`).join(', ')}</p>
+                        <p class="text-[11px] text-slate-500"><i class="fa-solid fa-user"></i> ${escapeHtml(o.customer_name)} · <a class="text-rose-600" href="tel:${escapeHtml(o.customer_phone)}">${escapeHtml(o.customer_phone)}</a>${o.customer_email ? ' · ' + escapeHtml(o.customer_email) : ''}</p>
+                        <p class="text-[11px] text-slate-500"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(o.shipping_address)}</p>
+                        ${o.payment_ref ? `<p class="text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-receipt"></i> Customer's UPI ref: ${escapeHtml(o.payment_ref)} &mdash; verify in your bank/UPI app before confirming</p>` : ''}
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            ${(ORDER_ACTIONS[o.status] || []).map(([st, label, cls]) => `<button onclick="setOrderStatus('${escapeHtml(o.order_no)}', '${st}')" class="px-2.5 py-1 rounded-lg ${cls} text-[11px] font-bold">${label}</button>`).join('')}
+                        </div>
+                    </div>`).join('');
+            return { total: orders.length, open };
+        }
+
+        async function saveUpi(e, businessId) {
+            e.preventDefault();
+            const f = new FormData(e.target);
+            try {
+                await authFetch('/api/seller/payment-profile', {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ business_id: businessId, upi_id: f.get('upi'), payee_name: f.get('payee') })
+                });
+                showToast('UPI details saved', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function setOrderStatus(orderNo, status) {
+            if (status === 'Cancelled' && !confirm(`Cancel order ${orderNo}? Stock will be returned.`)) return;
+            try {
+                await authFetch(`/api/seller/orders/${orderNo}/status`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
+                });
+                showToast(`Order ${orderNo} marked ${status}`, 'success');
+                loadShopOrders();
+                if (typeof WENotifications !== 'undefined') WENotifications.refresh();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function updateInquiry(id, newStatus) {
+            try {
+                await authFetch(`/api/my/inquiries/${id}/status?new_status=${encodeURIComponent(newStatus)}`, { method: 'PUT' });
+                showToast(`Inquiry marked ${newStatus}`, 'success');
+                loadEntrepreneurWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function submitEntBusiness(e) {
+            e.preventDefault();
+            try {
+                await authFetch('/api/businesses', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        business_name: document.getElementById('eb-name').value,
+                        category: document.getElementById('eb-category').value,
+                        stage: document.getElementById('eb-stage').value,
+                        city: document.getElementById('eb-city').value,
+                        annual_revenue: parseFloat(document.getElementById('eb-revenue').value),
+                        description: document.getElementById('eb-desc').value
+                    })
+                });
+                closeModal('ent-biz-modal');
+                showToast('Enterprise registered!', 'success');
+                loadEntrepreneurWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function submitEntProduct(e) {
+            e.preventDefault();
+            const bizId = document.getElementById('ep-biz').value;
+            if (!bizId) { showToast('Register an enterprise first', 'error'); return; }
+            try {
+                await authFetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        business_id: parseInt(bizId),
+                        title: document.getElementById('ep-title').value,
+                        price: parseFloat(document.getElementById('ep-price').value),
+                        inventory_count: parseInt(document.getElementById('ep-stock').value),
+                        category: document.getElementById('ep-cat').value,
+                        image_url: document.getElementById('ep-image').value,
+                        description: document.getElementById('ep-desc').value
+                    })
+                });
+                closeModal('ent-product-modal');
+                showToast('Product published!', 'success');
+                loadEntrepreneurWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function submitEntSchemeApp(e) {
+            e.preventDefault();
+            try {
+                await authFetch('/api/schemes/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        scheme_id: parseInt(document.getElementById('es-scheme').value),
+                        requested_amount: parseFloat(document.getElementById('es-amount').value),
+                        notes: document.getElementById('es-notes').value
+                    })
+                });
+                closeModal('ent-scheme-modal');
+                showToast('Scheme application submitted!', 'success');
+                loadEntrepreneurWorkspace(getStoredUser());
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+    </script>
+</body>
+</html>
